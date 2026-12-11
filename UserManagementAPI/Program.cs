@@ -23,6 +23,17 @@ app.UseHttpsRedirection();
 
 app.UseAuthorization();
 
+
+app.Use(async (context, next) =>
+{
+    var logger = context.RequestServices.GetRequiredService<ILogger<Program>>();
+    logger.LogInformation("Solicitud entrante: {Method} {Path}", context.Request.Method, context.Request.Path);
+
+    await next();
+
+    logger.LogInformation("Respuesta enviada: {StatusCode} para {Path}", context.Response.StatusCode, context.Request.Path);
+});
+
 app.MapControllers();
 
 app.Run();
